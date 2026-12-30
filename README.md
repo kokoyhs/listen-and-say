@@ -10,6 +10,8 @@
 npm run dev -- --port 5176
 ```
 
+Windows에서는 `start.bat`을 더블클릭한다. 처음 쓰는 사람은 [설치 안내](windows/설치안내.md)를 본다.
+
 - `src/data/builtin.json`: 기본 레슨. CC BY YouTube 영상의 자막을 다듬고 번역함. 레벨은 어림값
 - `captions-plugin.ts`: 링크만으로 영어 자막 가져오기 (개발 서버에서만, `uvx yt-dlp` 사용)
 - `src/data/channel.json`, `src/lib/channel.ts`, `src/components/VideoPage.tsx`: 처음부터 들어 있는 Everyday English Academy 영상 12개. 자막은 저장소에 넣지 않고 레슨을 처음 열 때 받아 `node_modules/.cache/echo-captions`에 둔다. 약 40문장씩 파트로 나눈다

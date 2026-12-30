@@ -1,0 +1,35 @@
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: [start.bat, windows/**, captions-plugin.ts, .github/workflows/windows.yml]
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: start.bat
+        shell: powershell
+        run: |
+          $p = Start-Process cmd -ArgumentList '/c', 'start.bat -Yes -NoBrowser' -NoNewWindow -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 90 -and -not $ok; $i++) {
+            Start-Sleep 2
+            try { $ok = (Invoke-WebRequest http://localhost:5176 -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch {}
+          }
+          if (-not $ok) { throw 'site did not start' }
+          Write-Host 'second start:'
+          cmd /c "start.bat -Yes -NoBrowser"
+          if ($LASTEXITCODE -ne 0) { throw 'second start failed' }
+          # YouTube가 GitHub 서버를 막을 수 있어서 결과는 보기만 한다
+          curl.exe -s -m 90 "http://localhost:5176/api/captions?v=bmHqGMvgqEA" | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }
+          exit 0
