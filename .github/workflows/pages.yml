@@ -23,6 +23,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        env:
+          # 브라우저에서는 안 쓰는 서버용 파일이라 받지 않는다
+          ONNXRUNTIME_NODE_INSTALL: skip
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
