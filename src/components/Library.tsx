@@ -81,7 +81,7 @@ export function Library() {
         {shown.length + fresh.length ? (
           <div className="grid">
             {cards.filter((l) => !l.builtin).map(card)}
-            {fresh.map((v) => <VideoCard key={v.id} id={v.id} title={v.title} level={v.level} topic={CHANNEL.topic} parts={partCount(v.count)} paste={!CAN_FETCH} />)}
+            {fresh.map((v) => <VideoCard key={v.id} id={v.id} title={v.title} level={v.level} topic={CHANNEL.topic} parts={partCount(v.count)} />)}
             {cards.filter((l) => l.builtin).map(card)}
           </div>
         ) : (
@@ -92,15 +92,15 @@ export function Library() {
   )
 }
 
-function VideoCard({ id, title, level, topic, parts, paste }: { id: string; title: string; level: Level; topic: string; parts: number; paste?: boolean }) {
+function VideoCard({ id, title, level, topic, parts }: { id: string; title: string; level: Level; topic: string; parts: number }) {
   return (
-    <a className="card" href={paste ? `#/new/${id}` : `#/video/${id}`}>
+    <a className="card" href={`#/video/${id}`}>
       <img className="thumb" src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" />
       <span className="card-body">
         <b>{title}</b>
         <span className="meta">
           <span className={`level ${level[0]}`}>{level}</span>
-          {topic} · {paste ? '스크립트 붙여넣기' : `파트 ${parts}개`}
+          {topic} · 파트 {parts}개
         </span>
       </span>
     </a>

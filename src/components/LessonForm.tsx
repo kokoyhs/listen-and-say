@@ -1,26 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { CAN_FETCH, CHANNEL, DEFAULTS, splitParts } from '../lib/channel'
+import { CAN_FETCH } from '../lib/channel'
 import { suggestLevel } from '../lib/level'
 import { parseCaptions, parseScript, parseYouTubeId, toScript, type Json3 } from '../lib/parse'
 import { deleteRecordings } from '../lib/recordings'
 import { go, useRoute } from '../lib/route'
-import { addLessons, allLessons, LEVELS, MINE, removeLesson, upsertLesson, useStore, withIds, type Lesson, type Level } from '../lib/store'
-import { canTranslate, translateAll, translateLesson } from '../lib/translate'
+import { allLessons, LEVELS, MINE, removeLesson, upsertLesson, useStore, withIds, type Lesson, type Level } from '../lib/store'
+import { canTranslate, translateLesson } from '../lib/translate'
 
 export function LessonForm({ lesson }: { lesson?: Lesson }) {
   const [, preset] = useRoute()
   const store = useStore()
-  const video = !lesson && !CAN_FETCH ? DEFAULTS.find((v) => v.id === preset) : undefined // 스크립트만 붙여넣으면 되는 기본 레슨
-  const [title, setTitle] = useState(lesson?.title ?? video?.title ?? '')
+  const [title, setTitle] = useState(lesson?.title ?? '')
   const [url, setUrl] = useState(() => {
     const id = lesson ? lesson.youtubeId : preset
     return id ? `https://youtu.be/${id}` : ''
   })
-  const [topic, setTopic] = useState(lesson?.topic ?? (video ? CHANNEL.topic : ''))
+  const [topic, setTopic] = useState(lesson?.topic ?? '')
   const [picked, setPicked] = useState<Level | null>(lesson?.level ?? null) // 직접 고른 레벨
   const [script, setScript] = useState(lesson ? toScript(lesson.sentences) : '')
 
-  const [channel, setChannel] = useState(lesson?.channel ?? video?.channel ?? '')
+  const [channel, setChannel] = useState(lesson?.channel ?? '')
   const [translate, setTranslate] = useState(true)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
@@ -66,12 +65,6 @@ export function LessonForm({ lesson }: { lesson?: Lesson }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim() || !sentences.length || badUrl) return
-    if (video && youtubeId === video.id && timed) {
-      const parts = splitParts({ ...video, title: title.trim() }, sentences, level).map((l) => ({ ...l, topic: topic.trim() || CHANNEL.topic }))
-      if (!addLessons(parts)) return alert('브라우저 저장 공간이 모자라요. 안 쓰는 레슨을 지우고 다시 해 주세요.')
-      if (translate) void translateAll(parts)
-      return go(`/video/${video.id}`)
-    }
     const id = lesson?.id ?? crypto.randomUUID()
     const made: Lesson = { id, title: title.trim(), topic: topic.trim() || '기타', level, youtubeId, ...(youtubeId && channel ? { channel } : {}), ...(lesson?.part && youtubeId === lesson.youtubeId ? { part: lesson.part, end: lesson.end } : {}), sentences: withIds(sentences), updated: Date.now() }
     upsertLesson(made)
@@ -86,7 +79,6 @@ export function LessonForm({ lesson }: { lesson?: Lesson }) {
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
         {badUrl && <span className="error">YouTube 링크를 인식하지 못했어요.</span>}
       </label>
-      {video && <p className="hint"><a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">YouTube에서 이 영상 열기</a></p>}
       {!CAN_FETCH && <p className="hint">YouTube 영상 설명을 펼쳐 "스크립트 표시"를 누르고, 나온 글을 시간까지 복사해 아래에 붙여넣으세요.</p>}
       {CAN_FETCH && <div className="row">
         <button

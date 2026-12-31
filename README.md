@@ -14,7 +14,7 @@ Windows에서는 `start.bat`을 더블클릭한다. 처음 쓰는 사람은 [설
 
 - `src/data/builtin.json`: 기본 레슨. CC BY YouTube 영상의 자막을 다듬고 번역함. 레벨은 어림값. 긴 영상은 `part`, `end`로 나눈다
 - `captions-plugin.ts`: 링크만으로 영어 자막 가져오기 (개발 서버에서만, `uvx yt-dlp` 사용)
-- `src/data/channel.json`, `src/lib/channel.ts`, `src/components/VideoPage.tsx`: 처음부터 들어 있는 CC BY가 아닌 팟캐스트 영상 13개. `paste`가 있으면 올린 사이트에도 카드가 나오고 스크립트는 쓰는 사람이 붙여넣는다. 자막은 저장소에 넣지 않고 레슨을 처음 열 때 받아 `node_modules/.cache/echo-captions`에 둔다. 약 40문장씩 파트로 나눈다
+- `src/data/channel.json`, `src/lib/channel.ts`, `src/components/VideoPage.tsx`: 처음부터 들어 있는 Everyday English Academy 영상 12개. 자막은 저장소에 넣지 않고 레슨을 처음 열 때 받아 `node_modules/.cache/echo-captions`에 둔다. 약 40문장씩 파트로 나눈다
 - `src/lib/store.ts`: 레슨, 기록, 설정 (localStorage `echo.v1`)
 - `src/components/Saved.tsx`: 문장 보관함. 직접 넣은 문장은 id가 `my-sentences`인 레슨으로 저장하지만 레슨 탭에는 안 보인다
 - `src/lib/recordings.ts`: 문장별 마지막 녹음 (IndexedDB `echo-recordings`)
