@@ -35,7 +35,7 @@ export function Studio({ lesson, mode, startAt }: { lesson: Lesson; mode: 'shado
     if (!player.current) return Promise.resolve(false)
     const words = s.en.split(/\s+/).length
     // 다음 문장까지 긴 침묵이나 음악이 있으면 다 기다리지 않는다
-    const end = Math.min(lesson.sentences[i + 1]?.start ?? lesson.end ?? Infinity, s.start! + words + 3)
+    const end = Math.min(s.end ?? lesson.sentences[i + 1]?.start ?? lesson.end ?? Infinity, s.start! + words + 3)
     return player.current.play(s.start!, Math.max(end, s.start! + 0.4), settings.rate)
   }
   const stop = useCallback(() => {

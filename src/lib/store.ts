@@ -12,6 +12,7 @@ export interface Sentence {
   ko?: string
   note?: string
   start?: number // 초
+  end?: number // 뒤에 건너뛴 부분이 있을 때만: 여기서 멈춘다(초)
 }
 
 export interface Lesson {
