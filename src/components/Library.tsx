@@ -11,7 +11,7 @@ export function Library() {
   const [level, setLevel] = useState<Level | ''>('')
   const [url, setUrl] = useState('')
   const lessons = allLessons(store).filter((l) => l.id !== MINE) // 직접 넣은 문장은 문장 보관함에만 둔다
-  const topics = [...new Set([...lessons.map((l) => l.topic), ...(CAN_FETCH ? [CHANNEL.topic] : [])])]
+  const topics = [...new Set([...lessons.map((l) => l.topic), ...(DEFAULTS.length ? [CHANNEL.topic] : [])])]
   const needle = q.trim().toLowerCase()
   const shown = lessons.filter(
     (l) =>
@@ -24,10 +24,16 @@ export function Library() {
   // 아직 열지 않은 기본 채널 레슨
   const fresh = DEFAULTS.filter(
     (v) =>
-      !store.lessons.some((l) => l.part && l.youtubeId === v.id) &&
+      !store.lessons.some((l) => l.youtubeId === v.id) &&
       (!topic || topic === CHANNEL.topic) && (!level || level === v.level) && (!needle || v.title.toLowerCase().includes(needle)),
   )
   const videoId = parseYouTubeId(url)
+  const card = (l: Lesson) =>
+    l.part && !needle ? (
+      <VideoCard key={l.id} id={l.youtubeId} title={videoTitle(l)} level={l.level} topic={l.topic} parts={lessons.filter((x) => x.part && x.youtubeId === l.youtubeId).length} />
+    ) : (
+      <Card key={l.id} lesson={l} />
+    )
 
   // 마지막으로 연습한 레슨
   const last = Object.entries(store.recs).filter(([k]) => !k.startsWith(`${MINE}/`)).sort((a, b) => b[1].updated - a[1].updated)[0]?.[0].split('/')[0]
@@ -74,9 +80,9 @@ export function Library() {
         </div>
         {shown.length + fresh.length ? (
           <div className="grid">
-            {cards.filter((l) => !l.builtin).map((l) => (l.part && !needle ? <VideoCard key={l.id} id={l.youtubeId} title={videoTitle(l)} level={l.level} topic={l.topic} parts={store.lessons.filter((x) => x.part && x.youtubeId === l.youtubeId).length} /> : <Card key={l.id} lesson={l} />))}
-            {fresh.map((v) => <VideoCard key={v.id} id={v.id} title={v.title} level={v.level} topic={CHANNEL.topic} parts={partCount(v.count)} />)}
-            {cards.filter((l) => l.builtin).map((l) => <Card key={l.id} lesson={l} />)}
+            {cards.filter((l) => !l.builtin).map(card)}
+            {fresh.map((v) => <VideoCard key={v.id} id={v.id} title={v.title} level={v.level} topic={CHANNEL.topic} parts={partCount(v.count)} paste={!CAN_FETCH} />)}
+            {cards.filter((l) => l.builtin).map(card)}
           </div>
         ) : (
           <p className="empty">조건에 맞는 레슨이 없어요. 필터를 줄이거나 새 레슨을 만들어 보세요.</p>
@@ -86,15 +92,15 @@ export function Library() {
   )
 }
 
-function VideoCard({ id, title, level, topic, parts }: { id: string; title: string; level: Level; topic: string; parts: number }) {
+function VideoCard({ id, title, level, topic, parts, paste }: { id: string; title: string; level: Level; topic: string; parts: number; paste?: boolean }) {
   return (
-    <a className="card" href={`#/video/${id}`}>
+    <a className="card" href={paste ? `#/new/${id}` : `#/video/${id}`}>
       <img className="thumb" src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" />
       <span className="card-body">
         <b>{title}</b>
         <span className="meta">
           <span className={`level ${level[0]}`}>{level}</span>
-          {topic} · 파트 {parts}개
+          {topic} · {paste ? '스크립트 붙여넣기' : `파트 ${parts}개`}
         </span>
       </span>
     </a>

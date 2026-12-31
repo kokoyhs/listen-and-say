@@ -1,9 +1,10 @@
-import { patchRec, recKey, useStore, type Lesson } from '../lib/store'
+import { allLessons, patchRec, recKey, useStore, type Lesson } from '../lib/store'
 import { videoTitle } from '../lib/channel'
 import { canTranslate, translateLesson, useJob } from '../lib/translate'
 
 export function LessonPage({ lesson }: { lesson: Lesson }) {
-  const { recs, lessons } = useStore()
+  const store = useStore()
+  const { recs } = store
   const rec = (id: string) => recs[recKey(lesson.id, id)]
   const total = lesson.sentences.length
   const job = useJob(lesson.id)
@@ -12,7 +13,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const typed = lesson.sentences.filter((s) => (rec(s.id)?.dict ?? rec(s.id)?.cloze) != null).length
   const next = (done: (id: string) => boolean) => Math.max(0, lesson.sentences.findIndex((s) => !done(s.id)))
 
-  const sibling = (d: number) => (lesson.part ? lessons.find((l) => l.youtubeId === lesson.youtubeId && l.part === lesson.part! + d) : undefined)
+  const sibling = (d: number) => (lesson.part ? allLessons(store).find((l) => l.youtubeId === lesson.youtubeId && l.part === lesson.part! + d) : undefined)
   const [prevPart, nextPart] = [sibling(-1), sibling(1)]
 
   return (

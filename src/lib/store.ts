@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { ClozeAmount, ClozeKind } from './cloze'
 import { suggestLevel } from './level'
-import builtin from '../data/builtin.json'
+import builtinData from '../data/builtin.json'
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 export type Level = (typeof LEVELS)[number]
@@ -94,13 +94,16 @@ export function withIds(items: Omit<Sentence, 'id'>[]): Sentence[] {
   })
 }
 
-export const BUILTIN: Lesson[] = builtin.map((l) => ({
+type BuiltinItem = Omit<Lesson, 'sentences' | 'builtin' | 'updated'> & { items: Omit<Sentence, 'id'>[] }
+export const BUILTIN: Lesson[] = (builtinData as BuiltinItem[]).map((l) => ({
   id: l.id,
   title: l.title,
   topic: l.topic,
-  level: l.level as Level,
+  level: l.level,
   youtubeId: l.youtubeId,
   channel: l.channel,
+  part: l.part,
+  end: l.end,
   sentences: withIds(l.items),
   builtin: true,
   updated: 0,

@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { CHANNEL, DEFAULTS, prepare, videoTitle, type Video } from '../lib/channel'
 import { deleteRecordings } from '../lib/recordings'
 import { go } from '../lib/route'
-import { recKey, removeLesson, useStore } from '../lib/store'
+import { allLessons, recKey, removeLesson, useStore } from '../lib/store'
 import { canTranslate, translateAll, useJob } from '../lib/translate'
 
 /** 긴 영상 하나를 나눈 파트 목록 */
 export function VideoPage({ id }: { id: string }) {
-  const { lessons, recs } = useStore()
-  const parts = lessons.filter((l) => l.part && l.youtubeId === id).sort((a, b) => a.part! - b.part!)
+  const store = useStore()
+  const { recs } = store
+  const own = store.lessons.filter((l) => l.part && l.youtubeId === id)
+  const parts = (own.length ? own : allLessons(store)).filter((l) => l.part && l.youtubeId === id).sort((a, b) => a.part! - b.part!)
   const noKo = parts.filter((l) => l.sentences.some((s) => !s.ko))
   const job = useJob(noKo[0]?.id ?? '')
   if (!parts.length) {
@@ -25,7 +27,7 @@ export function VideoPage({ id }: { id: string }) {
       <div className="title-row">
         <h1 lang="en">{title}</h1>
         <span className={`level ${parts[0].level[0]}`}>{parts[0].level}</span>
-        <button
+        {!parts[0].builtin && <button
           className="danger"
           onClick={() => {
             if (!confirm(`'${title}' 파트 ${parts.length}개와 기록, 녹음을 모두 삭제할까요? 되돌릴 수 없어요.`)) return
@@ -37,10 +39,10 @@ export function VideoPage({ id }: { id: string }) {
           }}
         >
           삭제
-        </button>
+        </button>}
       </div>
       <p className="hint">
-        영상: <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">{parts[0].channel}</a> · 자동 자막이라 틀린 곳이 있을 수 있어요.
+        영상: <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">{parts[0].channel}</a> · {parts[0].builtin ? 'CC BY 영상의 자막을 다듬고 번역했어요.' : '자동 자막이라 틀린 곳이 있을 수 있어요.'}
       </p>
       {noKo.length > 0 && (
         <div className="row translate">
